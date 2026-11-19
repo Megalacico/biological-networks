@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red de Proteínas Humanas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Red de interacción de proteínas humanas</h1>
+    <p class="sub">STRING v12.5 · 1500 proteínas · 31 031 interacciones · Complejidad Algorítmica 2026-20 · Grupo 3</p>
+  </div>
+  <div id="estado" class="estado">Cargando Python…</div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="ruta" class="activa">Ruta más confiable</button>
+  <button data-tab="modulos">Módulos (UFDS)</button>
+  <button data-tab="arbol">Árbol de máxima confianza</button>
+  <button data-tab="flujo">Flujo entre temas</button>
+  <button data-tab="puentes">Proteínas puente</button>
+</nav>
+
+<main>
+  <aside>
+    <section data-panel="ruta" class="panel activa">
+      <label>Proteína origen<input id="origen" list="lista" value="TP53" autocomplete="off"></label>
+      <label>Proteína destino<input id="destino" list="lista" value="INS" autocomplete="off"></label>
+      <datalist id="lista"></datalist>
+      <fieldset>
+        <legend>Algoritmo</legend>
+        <label class="radio"><input type="radio" name="algo" value="ucs" checked> Costo uniforme (UCS)</label>
+        <label class="radio"><input type="radio" name="algo" value="astar"> A*</label>
+        <label class="radio"><input type="radio" name="algo" value="bfs"> BFS (menos pasos)</label>
+      </fieldset>
+      <button id="btnRuta" class="primario" disabled>Buscar ruta</button>
+      <p class="ayuda">También puedes hacer clic en el grafo: el primer clic elige el origen y el segundo el destino.</p>
+      <div id="resRuta" class="resultado"></div>
+    </section>
+
+    <section data-panel="modulos" class="panel">
+      <label>Umbral de puntaje: <b id="valUmbral">900</b>
+        <input id="umbral" type="range" min="700" max="990" step="10" value="900"></label>
+      <button id="btnModulos" class="primario" disabled>Calcular módulos</button>
+      <p class="ayuda">Une con UFDS las proteínas cuya interacción tiene puntaje ≥ umbral. Se colorean los 8 módulos más grandes.</p>
+      <div id="resModulos" class="resultado"></div>
+    </section>
+
+    <section data-panel="arbol" class="panel">
+      <button id="btnArbol" class="primario" disabled>Calcular árbol (Kruskal)</button>
+      <p class="ayuda">Kruskal ordena las interacciones de mayor a menor puntaje y usa UFDS para no formar ciclos. En rojo, las aristas del árbol que unen temas distintos.</p>
+      <div id="resArbol" class="resultado"></div>
+    </section>
+
+    <section data-panel="flujo" class="panel">
+      <label>Tema origen<select id="tema1"></select></label>
+      <label>Tema destino<select id="tema2"></select></label>
+      <button id="btnFlujo" class="primario" disabled>Calcular flujo máximo</button>
+      <p class="ayuda">Edmonds-Karp con el puntaje como capacidad. El corte mínimo son las interacciones que, si se quitan, desconectan ambos temas. Puede tardar unos segundos.</p>
+      <div id="resFlujo" class="resultado"></div>
+    </section>
+
+    <section data-panel="puentes" class="panel">
+      <p class="ayuda">Proteínas con más interacciones hacia otros temas.</p>
+      <div id="resPuentes" class="resultado"></div>
+    </section>
+  </aside>
+
+  <div class="lienzo">
+    <canvas id="grafo"></canvas>
+    <div id="tooltip" class="tooltip"></div>
+    <div class="leyenda" id="leyenda"></div>
+    <div class="zoom">
+      <button id="zoomMas" title="Acercar">+</button>
+      <button id="zoomMenos" title="Alejar">−</button>
+      <button id="zoomReset" title="Restablecer">⟲</button>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
