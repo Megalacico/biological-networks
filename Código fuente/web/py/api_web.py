@@ -2,7 +2,7 @@ import json
 import time
 
 from redes import (Red, ruta_bfs, algoritmo_a_estrella, kruskal, modulos,
-                   proteinas_puente, edmonds_karp)
+                   proteinas_puente)
 
 red = None
 
@@ -63,22 +63,6 @@ def calcular_arbol():
     aristas = [[u, v, w, red.es_puente(u, v)] for u, v, w in mst]
     return json.dumps({"aristas": aristas, "total": total, "promedio": round(total / len(mst), 1),
                        "entre_temas": sum(1 for a in aristas if a[3]), "ms": round(ms, 2)})
-
-
-def calcular_flujo(tema1, tema2):
-    fuentes = [i for i in range(red.n) if red.tema[red.idx_to_v[i]] == tema1]
-    sumideros = [i for i in range(red.n) if red.tema[red.idx_to_v[i]] == tema2]
-    t0 = time.perf_counter()
-    flujo, aumentos, corte = edmonds_karp(red.n, red.edges, fuentes, sumideros)
-    ms = (time.perf_counter() - t0) * 1000
-    cuenta = {}
-    for u, v, _ in corte:
-        cuenta[u] = cuenta.get(u, 0) + 1
-        cuenta[v] = cuenta.get(v, 0) + 1
-    top = sorted(cuenta.items(), key=lambda x: -x[1])[:10]
-    return json.dumps({"flujo": flujo, "aumentos": aumentos, "corte": corte,
-                       "top": [[red.idx_to_v[i], red.tema[red.idx_to_v[i]], c] for i, c in top],
-                       "ms": round(ms, 2)})
 
 
 def calcular_puentes(top):

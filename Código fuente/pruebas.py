@@ -2,7 +2,7 @@ import time
 
 import networkx as nx
 
-from redes import (Red, bfs, algoritmo_a_estrella, kruskal, modulos, edmonds_karp,
+from redes import (Red, bfs, algoritmo_a_estrella, kruskal, modulos,
                    proteinas_puente)
 
 red = Red()
@@ -50,22 +50,6 @@ for umbral in (700, 800, 900, 950):
     ok = len(g) == nx.number_connected_components(H)
     todo_ok &= ok
     print(f"umbral {umbral}: {len(g)} módulos, mayor {len(g[0])}, igual a NetworkX: {ok}")
-
-print("== Flujo máximo vs NetworkX ==")
-pares = [("TP53", "INS"), ("IL6", "PPARG"), ("EGFR", "GCK")]
-for o, d in pares:
-    a, b = red.v_to_idx[o], red.v_to_idx[d]
-    t0 = time.perf_counter()
-    f, aum, corte = edmonds_karp(red.n, red.edges, [a], [b])
-    seg = time.perf_counter() - t0
-    D = nx.DiGraph()
-    for u, v, w in red.edges:
-        D.add_edge(u, v, capacity=w)
-        D.add_edge(v, u, capacity=w)
-    fn = nx.maximum_flow_value(D, a, b)
-    ok = f == fn and sum(w for _, _, w in corte) == f
-    todo_ok &= ok
-    print(f"{o}->{d}: flujo {f}, NetworkX {fn}, corte {len(corte)} aristas, {aum} aumentos, {seg:.2f} s, {ok}")
 
 print("== Proteínas puente (top 10) ==")
 for i, c in proteinas_puente(red, 10):

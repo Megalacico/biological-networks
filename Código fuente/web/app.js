@@ -49,11 +49,6 @@ async function iniciar() {
     });
     pos = nodos.map(n => xy[n.nombre]);
     $("lista").innerHTML = nodos.map(n => n.nombre).sort().map(n => `<option value="${n}">`).join("");
-    const temas = Object.keys(COLORES);
-    for (const s of ["tema1", "tema2"]) {
-      $(s).innerHTML = temas.map(t => `<option>${t}</option>`).join("");
-    }
-    $("tema2").selectedIndex = 1;
     document.querySelectorAll(".primario").forEach(b => b.disabled = false);
     estado.textContent = `Listo · ${nodos.length} proteínas · ${info.aristas} interacciones`;
     estado.classList.add("listo");
@@ -136,27 +131,6 @@ function calcularArbol() {
       ${metrica(r.promedio, "puntaje promedio")}
       ${metrica(r.entre_temas, "aristas entre temas")}
     </div><p class="ayuda">Tiempo: ${r.ms} ms</p>`;
-    dibujar();
-  });
-}
-
-function calcularFlujo() {
-  const t1 = $("tema1").value, t2 = $("tema2").value;
-  if (t1 === t2) { $("resFlujo").innerHTML = `<p class="error">Elige dos temas distintos.</p>`; return; }
-  ocupado($("btnFlujo"), "Calculando… (puede tardar)", () => {
-    const r = JSON.parse(llamar("calcular_flujo", t1, t2));
-    const lineas = r.corte.map(([u, v]) => [u, v, "rgba(20,20,20,.6)", 0.7]);
-    const resaltados = [...new Set(r.corte.flat().filter((_, i) => i % 3 !== 2))];
-    capa = { lineas, resaltados, colores: null, tenue: true };
-    let html = `<div class="metricas">
-      ${metrica(r.flujo.toLocaleString("es"), "flujo máximo")}
-      ${metrica(r.corte.length, "interacciones en el corte")}
-      ${metrica(r.aumentos, "caminos de aumento")}
-      ${metrica((r.ms / 1000).toFixed(1) + " s", "tiempo")}
-    </div><p class="ayuda">Proteínas con más interacciones en el corte mínimo:</p>
-    <table><tr><th>Proteína</th><th>Tema</th><th>En el corte</th></tr>`;
-    r.top.forEach(([n, t, c]) => { html += `<tr><td><b>${n}</b></td><td>${t}</td><td>${c}</td></tr>`; });
-    $("resFlujo").innerHTML = html + "</table>";
     dibujar();
   });
 }
@@ -324,7 +298,6 @@ $("umbral").oninput = () => $("valUmbral").textContent = $("umbral").value;
 $("btnRuta").onclick = buscarRuta;
 $("btnModulos").onclick = calcularModulos;
 $("btnArbol").onclick = calcularArbol;
-$("btnFlujo").onclick = calcularFlujo;
 ["origen", "destino"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") buscarRuta(); }));
 
 $("leyenda").innerHTML = Object.entries(COLORES).map(([t, c]) => `<div><i style="background:${c}"></i>${t}</div>`).join("");

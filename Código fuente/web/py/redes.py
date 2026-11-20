@@ -170,65 +170,6 @@ def proteinas_puente(red, top=15):
 
 
 
-def bfs_camino_aumento(grafo_residual, fuente, sumidero, padre):
-    visitados = {fuente}
-    cola = deque([fuente])
-    while cola:
-        u = cola.popleft()
-        for v, capacidad_residual in grafo_residual[u].items():
-            if v not in visitados and capacidad_residual > 0:
-                visitados.add(v)
-                padre[v] = u
-                if v == sumidero:
-                    return True
-                cola.append(v)
-    return False
-
-
-def edmonds_karp(n, edges, fuentes, sumideros):
-    fuente, sumidero = n, n + 1
-    grafo_residual = [dict() for _ in range(n + 2)]
-    for u, v, w in edges:
-        grafo_residual[u][v] = grafo_residual[u].get(v, 0) + w
-        grafo_residual[v][u] = grafo_residual[v].get(u, 0) + w
-    infinito = 10 ** 9
-    for s in fuentes:
-        grafo_residual[fuente][s] = infinito
-        grafo_residual[s].setdefault(fuente, 0)
-    for t in sumideros:
-        grafo_residual[t][sumidero] = infinito
-        grafo_residual[sumidero].setdefault(t, 0)
-    padre = {}
-    flujo_maximo = 0
-    aumentos = 0
-    while bfs_camino_aumento(grafo_residual, fuente, sumidero, padre):
-        flujo_camino = infinito
-        s = sumidero
-        while s != fuente:
-            u = padre[s]
-            flujo_camino = min(flujo_camino, grafo_residual[u][s])
-            s = padre[s]
-        v = sumidero
-        while v != fuente:
-            u = padre[v]
-            grafo_residual[u][v] -= flujo_camino
-            grafo_residual[v][u] += flujo_camino
-            v = padre[v]
-        flujo_maximo += flujo_camino
-        aumentos += 1
-        padre = {}
-    alcanzables = {fuente}
-    cola = deque([fuente])
-    while cola:
-        u = cola.popleft()
-        for v, c in grafo_residual[u].items():
-            if c > 0 and v not in alcanzables:
-                alcanzables.add(v)
-                cola.append(v)
-    corte = [(u, v, w) for u, v, w in edges if (u in alcanzables) != (v in alcanzables)]
-    return flujo_maximo, aumentos, corte
-
-
 if __name__ == "__main__":
     red = Red()
     print("Nodos:", red.n, "| Aristas:", len(red.edges))

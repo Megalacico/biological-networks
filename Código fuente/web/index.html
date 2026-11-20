@@ -19,7 +19,6 @@
   <button data-tab="ruta" class="activa">Ruta más confiable</button>
   <button data-tab="modulos">Módulos (UFDS)</button>
   <button data-tab="arbol">Árbol de máxima confianza</button>
-  <button data-tab="flujo">Flujo entre temas</button>
   <button data-tab="puentes">Proteínas puente</button>
 </nav>
 
@@ -52,14 +51,6 @@
       <button id="btnArbol" class="primario" disabled>Calcular árbol (Kruskal)</button>
       <p class="ayuda">Kruskal ordena las interacciones de mayor a menor puntaje y usa UFDS para no formar ciclos. En rojo, las aristas del árbol que unen temas distintos.</p>
       <div id="resArbol" class="resultado"></div>
-    </section>
-
-    <section data-panel="flujo" class="panel">
-      <label>Tema origen<select id="tema1"></select></label>
-      <label>Tema destino<select id="tema2"></select></label>
-      <button id="btnFlujo" class="primario" disabled>Calcular flujo máximo</button>
-      <p class="ayuda">Edmonds-Karp con el puntaje como capacidad. El corte mínimo son las interacciones que, si se quitan, desconectan ambos temas. Puede tardar unos segundos.</p>
-      <div id="resFlujo" class="resultado"></div>
     </section>
 
     <section data-panel="puentes" class="panel">
