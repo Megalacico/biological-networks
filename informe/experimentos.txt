@@ -1,0 +1,47 @@
+== 200 pares al azar (semilla 2026) ==
+UCS = A* = Dijkstra de NetworkX (costo) en: 200 de 200
+BFS = distancia en pasos de NetworkX en: 200 de 200
+Pares que cruzan de tema: 139
+Nodos expandidos, promedio UCS / A*: 740.4 / 612.1 | reducción media: 17.3 %
+A* expande menos o igual que UCS en: 200 de 200
+Pasos promedio: ruta más confiable 7.53 | ruta con menos pasos 2.98
+Costo promedio: ruta más confiable 50.6 | ruta BFS 479.0
+Pares donde la ruta BFS es menos confiable: 197 de 200 | costo extra medio en esos: 434.9
+Puntaje mínimo medio en la ruta: UCS 969.1 | BFS 761.5
+Pares donde la ruta más confiable usa más pasos que BFS: 193 | pasos extra medios: 4.72
+Máximo de pasos en la ruta más confiable: 17
+Tiempo mediano por consulta (ms): UCS 9.71 | A* 13.21 | BFS 5.66
+  cruzan de tema 139 pares | pasos 8.18 | costo 53.8
+  mismo tema 61 pares | pasos 6.05 | costo 43.1
+
+== Módulos (UFDS) y árbol (Kruskal) ==
+umbral 700 módulos 1 mayor 1500 igual a NetworkX: True
+umbral 800 módulos 3 mayor 1498 igual a NetworkX: True
+umbral 900 módulos 36 mayor 1461 igual a NetworkX: True
+umbral 950 módulos 169 mayor 1305 igual a NetworkX: True
+tiempo UFDS (ms) por umbral: [9.0, 6.4, 4.6, 3.2]
+Kruskal: aristas 1499 peso 1475708 NetworkX 1475708 igual: True | entre temas 88 (5.9 %) | ms 16.1
+Kruskal: puntaje mínimo del árbol 748
+
+== BFS desde 5 orígenes vs NetworkX ==
+coinciden: 5 de 5
+
+== Ejemplos concretos ==
+origen,destino,pasos_ucs,pasos_bfs,costo_ucs,costo_bfs,min_ucs,min_bfs,exp_ucs,exp_astar
+TP53,INS,3,1,3,177,999,823,158,42
+  UCS : TP53 > MDM2 > IGF1R > INS
+  BFS : TP53 > INS
+BRCA1,LEP,6,2,7,183,998,818,651,526
+  UCS : BRCA1 > TP53 > CDKN1A > STAT3 > JAK2 > LEPR > LEP
+  BFS : BRCA1 > AKT1 > LEP
+IL6,PPARG,3,1,4,181,998,819,32,16
+  UCS : IL6 > NFKB1 > RELA > PPARG
+  BFS : IL6 > PPARG
+CD4,HMGCR,12,2,47,491,974,712,1130,1121
+  UCS : CD4 > LCK > CBL > ABL1 > ATM > TP53 > BAX > CLU > APP > APOE > LDLR > SREBF2 > HMGCR
+  BFS : CD4 > APOE > HMGCR
+
+== Casos de borde del puente web ==
+TP53 TP53 ucs -> Origen y destino son la misma proteína.
+XYZ123 INS astar -> Elige proteínas válidas de la lista.
+TP53 INS bfs -> {'nombres': ['TP53', 'INS'], 'costo': 177, 'cruces': 1}
