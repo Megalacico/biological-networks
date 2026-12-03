@@ -5,9 +5,13 @@ numpy>=1.26
 requests>=2.31
 
 # Análisis y figuras del trabajo TB2 (Código fuente/, informe/)
-networkx>=3.2
+networkx>=3.5
+scipy>=1.11       # networkx.pagerank
 matplotlib>=3.8
 python-docx>=1.1
 
 # Tests
 pytest>=8
+
+# Núcleo de grafos en Rust (opcional pero recomendado para la red completa):
+#   pip install ./nucleo        (necesita Rust: https://rustup.rs)

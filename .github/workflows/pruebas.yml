@@ -1,0 +1,31 @@
+name: pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Pruebas del núcleo en Rust
+        run: cargo test --release --manifest-path nucleo/Cargo.toml
+      - name: Instalar dependencias y el núcleo
+        run: |
+          pip install -r requirements.txt
+          pip install ./nucleo
+      - name: Pruebas de Python (pipeline y núcleo contra NetworkX)
+        run: pytest -q tests
+      - name: Pruebas del TB2 con Rust y con Python puro
+        working-directory: Código fuente
+        run: |
+          python pruebas.py | tee rust.txt
+          REDES_SIN_RUST=1 python pruebas.py | tee python.txt
+          diff rust.txt python.txt
+          grep -q "TODAS LAS PRUEBAS OK" rust.txt
