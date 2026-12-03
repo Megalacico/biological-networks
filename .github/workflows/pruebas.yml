@@ -21,7 +21,7 @@ jobs:
           pip install -r requirements.txt
           pip install ./nucleo
       - name: Pruebas de Python (pipeline y núcleo contra NetworkX)
-        run: pytest -q tests
+        run: python -m pytest -q tests
       - name: Pruebas del TB2 con Rust y con Python puro
         working-directory: Código fuente
         run: |
