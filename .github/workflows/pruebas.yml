@@ -14,8 +14,12 @@ jobs:
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - name: Pruebas del núcleo en Rust
         run: cargo test --release --manifest-path nucleo/Cargo.toml
+      - name: El núcleo compila a WebAssembly (web)
+        run: cargo build --release --target wasm32-unknown-unknown --no-default-features --features wasm --manifest-path nucleo/Cargo.toml
       - name: Instalar dependencias y el núcleo
         run: |
           pip install -r requirements.txt

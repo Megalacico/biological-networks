@@ -9,10 +9,10 @@
 use crate::grafo::Grafo;
 
 /// Generador pseudoaleatorio pequeño (SplitMix64) para que el resultado dependa solo de la semilla.
-struct Azar(u64);
+pub(crate) struct Azar(pub(crate) u64);
 
 impl Azar {
-    fn siguiente(&mut self) -> u64 {
+    pub(crate) fn siguiente(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -20,7 +20,7 @@ impl Azar {
         z ^ (z >> 31)
     }
 
-    fn barajar<T>(&mut self, v: &mut [T]) {
+    pub(crate) fn barajar<T>(&mut self, v: &mut [T]) {
         for i in (1..v.len()).rev() {
             let j = (self.siguiente() % (i as u64 + 1)) as usize;
             v.swap(i, j);

@@ -15,7 +15,7 @@ pip install ./nucleo                 # compila en modo release e instala el mód
 Para desarrollo, dentro de un virtualenv: `cd nucleo && maturin develop --release`.
 
 No hace falta cambiar nada en el código que ya existía: `Código fuente/redes.py` lo importa si está
-instalado y, si no, usa sus implementaciones en Python (así sigue funcionando la web con Pyodide).
+instalado y, si no, usa sus implementaciones en Python (así funciona aunque no tengas Rust).
 Para forzar Python aunque Rust esté instalado: `REDES_SIN_RUST=1`.
 
 ```python
@@ -28,6 +28,14 @@ redes.comunidades_louvain(red)
 red.grafo                                        # el objeto redes_nucleo.Grafo, para usarlo directo
 ```
 
+## En el navegador (WebAssembly)
+
+La web (`Código fuente/web/`) usa este mismo núcleo compilado a WebAssembly, sin hilos
+(`src/web.rs`, feature `wasm`). `python "Código fuente/preparar_web.py"` lo compila (necesita
+`rustup target add wasm32-unknown-unknown` y `cargo install wasm-bindgen-cli --version 0.2.130`),
+y además genera los datos de cada red en `web/data/`. En la red completa, una ruta UCS tarda unos
+9 ms en el navegador y Kruskal unos 8 ms.
+
 ## Qué incluye
 
 | Archivo | Algoritmos |
@@ -37,6 +45,7 @@ red.grafo                                        # el objeto redes_nucleo.Grafo,
 | `src/ufds.rs` | UFDS con unión por rango y compresión de caminos, Kruskal (árbol de máxima confianza), módulos por umbral, componentes conexos. |
 | `src/centralidad.rs` | Betweenness de Brandes exacta o por muestreo, por saltos o por costo, en paralelo con rayon; PageRank. |
 | `src/comunidades.rs` | Louvain (con semilla) y modularidad. |
+| `src/web.rs` | Bindings para el navegador (wasm-bindgen). |
 
 Los recorridos son traducciones directas de la versión en Python, con el mismo orden de vecinos y el
 mismo desempate en la cola de prioridad, así que devuelven **exactamente** las mismas rutas, costos y

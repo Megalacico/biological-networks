@@ -8,7 +8,7 @@ El repo tiene dos partes:
 |---|---|
 | `pipeline/` | Pipeline reproducible que descarga el **proteoma humano completo** desde STRING y otras bases de interacciones, unifica los IDs y construye la red filtrada por umbral y tipo de evidencia. |
 | `nucleo/` | **Núcleo de grafos en Rust** (PyO3): BFS, UCS/Dijkstra, A\*, UFDS, Kruskal, módulos, betweenness, PageRank y Louvain. `redes.py` lo usa solo si está instalado. Ver [nucleo/README.md](nucleo/README.md). |
-| `Código fuente/`, `Dataset/`, `informe/` | Trabajo TB2 original: red de 1 500 proteínas, algoritmos propios (BFS, UCS, A\*, UFDS, Kruskal) y la interfaz web. |
+| `Código fuente/`, `Dataset/`, `informe/` | Trabajo TB2 original: red de 1 500 proteínas, algoritmos propios (BFS, UCS, A\*, UFDS, Kruskal) y la interfaz web. La web muestra la red del TB2 y el proteoma completo, y corre los algoritmos con el núcleo en WebAssembly (`python "Código fuente/preparar_web.py"` la regenera). |
 
 ## Instalación
 

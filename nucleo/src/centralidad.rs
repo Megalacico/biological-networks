@@ -7,6 +7,7 @@
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
 
+#[cfg(feature = "paralelo")]
 use rayon::prelude::*;
 
 use crate::grafo::{costo, Grafo};
@@ -149,22 +150,21 @@ pub fn betweenness(
             &todas
         }
     };
+    let paso = |mut st: Estado, &s: &u32| {
+        let s = s as usize;
+        if ponderado {
+            st.por_costo(g, s);
+        } else {
+            st.por_saltos(g, s);
+        }
+        st.acumular(g, s, ponderado);
+        st.limpiar();
+        st
+    };
+    #[cfg(feature = "paralelo")]
     let mut bc = lista
         .par_iter()
-        .fold(
-            || Estado::nuevo(n),
-            |mut st, &s| {
-                let s = s as usize;
-                if ponderado {
-                    st.por_costo(g, s);
-                } else {
-                    st.por_saltos(g, s);
-                }
-                st.acumular(g, s, ponderado);
-                st.limpiar();
-                st
-            },
-        )
+        .fold(|| Estado::nuevo(n), paso)
         .map(|st| st.bc)
         .reduce(
             || vec![0.0; n],
@@ -173,6 +173,8 @@ pub fn betweenness(
                 a
             },
         );
+    #[cfg(not(feature = "paralelo"))]
+    let mut bc = lista.iter().fold(Estado::nuevo(n), paso).bc;
     reescalar(&mut bc, fuentes, normalizado);
     bc
 }
@@ -242,8 +244,11 @@ pub fn pagerank(
         let colgante: f64 = (0..n).filter(|&u| salida[u] == 0.0).map(|u| x[u]).sum();
         let base = alpha * colgante / nf + (1.0 - alpha) / nf;
         // El grafo es no dirigido: lo que entra a v es lo que sale de sus vecinos hacia v.
-        let nuevo: Vec<f64> = (0..n)
-            .into_par_iter()
+        #[cfg(feature = "paralelo")]
+        let nodos = (0..n).into_par_iter();
+        #[cfg(not(feature = "paralelo"))]
+        let nodos = 0..n;
+        let nuevo: Vec<f64> = nodos
             .map(|v| {
                 let mut s = 0.0;
                 for (u, w) in g.vecinos(v) {

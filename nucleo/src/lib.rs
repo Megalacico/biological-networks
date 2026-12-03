@@ -9,6 +9,8 @@ pub mod centralidad;
 pub mod comunidades;
 pub mod grafo;
 pub mod ufds;
+#[cfg(feature = "wasm")]
+pub mod web;
 
 #[cfg(feature = "python")]
 mod python {
