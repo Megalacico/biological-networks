@@ -42,6 +42,10 @@ REDES = [
 
 
 def compilar_wasm():
+    if not (shutil.which("cargo") and shutil.which("wasm-bindgen")):
+        # Pasa en el build de Cloudflare, que no tiene Rust: se publica el wasm ya incluido en el repo.
+        print("[wasm] sin cargo o wasm-bindgen: se usa web/wasm/ tal como está en el repo")
+        return
     subprocess.run(["cargo", "build", "--release", "--target", "wasm32-unknown-unknown",
                     "--no-default-features", "--features", "wasm"], cwd=NUCLEO, check=True)
     wasm = os.path.join(NUCLEO, "target", "wasm32-unknown-unknown", "release", "redes_nucleo.wasm")
@@ -112,13 +116,22 @@ def main():
     args = ap.parse_args()
     if not args.sin_wasm:
         compilar_wasm()
+    ruta_json = os.path.join(WEB, "data", "redes.json")
+    previas = {}
+    if os.path.exists(ruta_json):
+        with open(ruta_json, encoding="utf-8") as f:
+            previas = {r["clave"]: r for r in json.load(f)}
     disponibles = []
     for info in REDES:
-        if not os.path.exists(os.path.join(info["carpeta"], "aristas.csv")):
+        if os.path.exists(os.path.join(info["carpeta"], "aristas.csv")):
+            disponibles.append(preparar_red(info, args.rehacer_layout))
+        elif info["clave"] in previas and os.path.exists(os.path.join(WEB, "data", info["clave"], "aristas.bin")):
+            # datos/ no se sube al repo (p. ej. en el build de Cloudflare): se conservan los ya generados.
+            print(f"[{info['clave']}] no está {info['carpeta']}; se conservan los datos ya generados en web/data/")
+            disponibles.append(previas[info["clave"]])
+        else:
             print(f"[{info['clave']}] no está {info['carpeta']}; corre: python -m pipeline construir --tb2")
-            continue
-        disponibles.append(preparar_red(info, args.rehacer_layout))
-    with open(os.path.join(WEB, "data", "redes.json"), "w", encoding="utf-8") as f:
+    with open(ruta_json, "w", encoding="utf-8") as f:
         json.dump(disponibles, f, ensure_ascii=False, indent=1)
     print("web/ lista para publicar")
 
