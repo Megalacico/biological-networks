@@ -6,3 +6,6 @@ node_modules/
 Entrega_Hito2/
 Entrega_Hito3/
 informe/salida/
+
+# Datos descargados y generados por el pipeline (se regeneran con: python -m pipeline todo)
+datos/
