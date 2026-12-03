@@ -8,7 +8,8 @@ El repo tiene dos partes:
 |---|---|
 | `pipeline/` | Pipeline reproducible que descarga el **proteoma humano completo** desde STRING y otras bases de interacciones, unifica los IDs y construye la red filtrada por umbral y tipo de evidencia. |
 | `nucleo/` | **Núcleo de grafos en Rust** (PyO3): BFS, UCS/Dijkstra, A\*, UFDS, Kruskal, módulos, betweenness, PageRank y Louvain. `redes.py` lo usa solo si está instalado. Ver [nucleo/README.md](nucleo/README.md). |
-| `Código fuente/`, `Dataset/`, `informe/` | Trabajo TB2 original: red de 1 500 proteínas, algoritmos propios (BFS, UCS, A\*, UFDS, Kruskal) y la interfaz web. La web muestra la red del TB2 y el proteoma completo, y corre los algoritmos con el núcleo en WebAssembly (`python "Código fuente/preparar_web.py"` la regenera). |
+| `Código fuente/web/`, `worker/` | **Web para científicos** ([biological-networks.plkmts62.workers.dev](https://biological-networks.plkmts62.workers.dev/)): pegas una lista de genes y muestra cómo se conectan, con qué evidencia, qué vías comparten y qué fármacos actúan cerca. Ver [La web](#la-web). |
+| `Código fuente/`, `Dataset/`, `informe/` | Trabajo TB2 original: red de 1 500 proteínas y algoritmos propios (BFS, UCS, A\*, UFDS, Kruskal). |
 
 ## Instalación
 
@@ -176,3 +177,23 @@ python -m pytest tests
 ```
 
 Los tests usan datos de juguete y no necesitan descargas.
+
+## La web
+
+La web responde a una pregunta: *"tengo esta lista de genes, ¿qué tienen en común?"*. El flujo es:
+
+1. **Buscar**: se pega una lista de símbolos, nombres antiguos o IDs de UniProt, Ensembl o Entrez (los alias salen de HGNC).
+2. **Conectar**: se arma la subred con las interacciones entre esas proteínas, las *conectoras* que unen grupos separados y las *sugeridas* (proteínas que interactúan con varias de la lista más de lo esperado por su grado, prueba hipergeométrica). Se filtra por tipo de evidencia (física, base de datos curada, textmining, predicción) y por confianza. El resumen compara las interacciones observadas con las esperadas al azar (modelo de configuración, prueba de Poisson).
+3. **Interpretar**: vías y funciones compartidas (GO, KEGG, Reactome y WikiPathways con [g:Profiler](https://biit.cs.ut.ee/gprofiler/)), papel de cada proteína (intermediación en la subred y percentil de PageRank en el proteoma, calculado con el núcleo en WebAssembly) y fármacos aprobados sobre ellas o sus vecinas directas ([DGIdb](https://dgidb.org)).
+4. **Exportar**: figura en SVG o PNG y tablas CSV de interacciones, vías y proteínas. La URL guarda la lista y los filtros.
+
+La red se filtra y recorre en el navegador. El worker (`worker/index.js`) sirve los archivos y hace de intermediario con g:Profiler y DGIdb (`POST /api/enriquecer` y `POST /api/farmacos`), con caché de un día; solo se envía la lista de genes.
+
+Para regenerar los datos de la web después de cambiar la red:
+
+```bash
+python -m pipeline todo
+python "Código fuente/preparar_web.py"
+```
+
+`preparar_web.py` escribe en `Código fuente/web/data/<red>/` los nodos, las aristas en binario, la evidencia de cada interacción (clase, fuentes y canales de STRING), los alias y las funciones. El build de Cloudflare no tiene `datos/` ni Rust, así que esos archivos y el wasm van commiteados.
