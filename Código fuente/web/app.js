@@ -708,7 +708,7 @@ function colorNodo(i, c) {
   const modo = $("colorPor").value;
   if (modo === "farmacos") {
     const f = farmacos?.[simbolo(nodos.nombre[u])];
-    return f && f.farmacos.some(x => x.aprobado) ? c.farmaco : c.gris;
+    return f && f.farmacos.some(x => x.aprobado && x.directo) ? c.farmaco : c.gris;
   }
   if (modo === "via") {
     if (!viaSeleccionada) return c[analisis.rol.get(u)];
@@ -756,7 +756,7 @@ function marcadoLeyenda(c, x, y) {
   const filas = [];
   const modo = $("colorPor").value;
   if (modo === "farmacos") {
-    filas.push(["c", c.farmaco, "Con fármacos aprobados"], ["c", c.gris, "Sin fármacos aprobados conocidos"]);
+    filas.push(["c", c.farmaco, "Diana de fármacos aprobados"], ["c", c.gris, "Sin fármacos aprobados que actúen sobre ella"]);
   } else if (modo === "via" && viaSeleccionada) {
     filas.push(["c", c.propia, viaSeleccionada.nombre.slice(0, 48)], ["c", c.gris, "Fuera de esta vía"]);
   } else {
@@ -925,7 +925,7 @@ async function fichaProteina(u) {
       <dt>Importancia global</dt><dd>${pagerankPct ? `percentil ${Math.round(pagerankPct[u])} de PageRank` : "—"}</dd>
       ${sug ? `<dt>Por qué aparece</dt><dd>Interactúa con ${sug.c} de tus proteínas (p = ${fmtP(sug.p)})</dd>` : ""}
       ${f?.categorias?.length ? `<dt>Categorías</dt><dd>${categoriasHtml(f.categorias)}</dd>` : ""}
-      <dt>Fármacos aprobados</dt><dd>${farmacos ? (aprobados.length ? aprobados.slice(0, 8).map(x => esc(x.farmaco.toLowerCase())).join(", ") + (aprobados.length > 8 ? ` y ${aprobados.length - 8} más` : "") : "ninguno conocido") : "consultando…"}</dd>
+      <dt>Fármacos aprobados</dt><dd>${farmacos ? (aprobados.length ? `${aprobados.filter(x => x.directo).length} actúan sobre ella, ${aprobados.filter(x => !x.directo).length} asociados. ` + aprobados.slice(0, 8).map(x => esc(x.farmaco.toLowerCase()) + (x.directo ? ` <span class="ayuda">(${esc(x.tipos.join(", "))})</span>` : "")).join(", ") + (aprobados.length > 8 ? ` y ${aprobados.length - 8} más` : "") : "ninguno conocido") : "consultando…"}</dd>
     </dl>
     <div class="ruta"><input id="rutaHacia" list="sugerenciasRuta" placeholder="Ruta más confiable hacia…" autocomplete="off"><button class="sec" id="btnRuta">Buscar</button></div>
     <datalist id="sugerenciasRuta">${analisis.semillas.filter(x => x !== u).map(x => `<option value="${esc(nodos.nombre[x])}">`).join("")}</datalist>
@@ -1094,7 +1094,7 @@ function mostrarProteinas() {
     { titulo: "Intermediación", num: true, html: f => f.inter.toFixed(2), ordenar: f => f.inter, ayuda: "Qué fracción de los caminos más cortos de esta red pasa por ella: alta = proteína puente" },
     { titulo: "Importancia global", num: true, html: f => `p${Math.round(f.pr)}`, ordenar: f => f.pr, ayuda: "Percentil de PageRank en todo el proteoma: p99 = está entre el 1 % más central" },
     { titulo: "Categorías (DGIdb)", html: f => farmacos ? categoriasHtml(f.categorias) : `<span class="ayuda">…</span>`, ordenar: f => f.categorias.some(c => CATEGORIAS_CANCER.has(c)) * 100 + f.categorias.length },
-    { titulo: "Fármacos aprobados", html: f => farmacos ? (f.aprobados.length ? `<b>${f.aprobados.length}</b> · ${f.aprobados.slice(0, 4).map(x => esc(x.farmaco.toLowerCase())).join(", ")}${f.aprobados.length > 4 ? "…" : ""}` : "") : `<span class="ayuda">…</span>`, ordenar: f => f.aprobados.length },
+    { titulo: "Fármacos aprobados", ayuda: "Que actúan sobre la proteína (inhibidor, agonista…) / total vinculados en DGIdb", html: f => farmacos ? (f.aprobados.length ? `<b>${f.aprobados.filter(x => x.directo).length}</b> / ${f.aprobados.length} · ${f.aprobados.slice(0, 4).map(x => esc(x.farmaco.toLowerCase())).join(", ")}${f.aprobados.length > 4 ? "…" : ""}` : "") : `<span class="ayuda">…</span>`, ordenar: f => f.aprobados.filter(x => x.directo).length * 1000 + f.aprobados.length },
   ], filas, { clave: "prot", alClic: f => { activarPestana("red"); fichaProteina(f.u); } });
 }
 
@@ -1211,6 +1211,12 @@ async function pedirFarmacos() {
       const s = simbolo(nodos.nombre[u]);
       if (!farmacos[s] && farmacos[s.toUpperCase()]) farmacos[s] = farmacos[s.toUpperCase()];
     }
+    // Primero los fármacos aprobados que actúan sobre la proteína (inhibidor, agonista…); los
+    // demás vínculos de DGIdb suelen ser asociaciones (biomarcador, farmacogenómica).
+    for (const d of Object.values(farmacos)) {
+      for (const x of d.farmacos) x.directo = x.tipos.length > 0;
+      d.farmacos.sort((x, y) => (y.aprobado - x.aprobado) || (y.directo - x.directo) || (y.puntaje - x.puntaje));
+    }
     mostrarDianas(conjunto);
     mostrarProteinas();
     if ($("colorPor").value === "farmacos") dibujarRed();
@@ -1222,7 +1228,7 @@ async function pedirFarmacos() {
 
 function mostrarDianas() {
   const a = analisis, f = filtroCache;
-  const aprobadosDe = u => (farmacos[simbolo(nodos.nombre[u])]?.farmacos || []).filter(x => x.aprobado);
+  const aprobadosDe = u => (farmacos[simbolo(nodos.nombre[u])]?.farmacos || []).filter(x => x.aprobado && x.directo);
   const propias = a.semillas.filter(u => aprobadosDe(u).length);
   const esSemilla = new Set(a.semillas);
   const cercanas = new Map();
@@ -1238,7 +1244,7 @@ function mostrarDianas() {
   const lista = [...cercanas.values()].sort((x, y) => y.con.length - x.con.length ||
     Math.max(...y.con.map(c => aristas.w[c.e])) - Math.max(...x.con.map(c => aristas.w[c.e]))).slice(0, 12);
   const nombresF = u => aprobadosDe(u).slice(0, 3).map(x => esc(x.farmaco.toLowerCase())).join(", ") + (aprobadosDe(u).length > 3 ? ` y ${aprobadosDe(u).length - 3} más` : "");
-  let html = `<h3>Dianas con fármacos aprobados</h3>`;
+  let html = `<h3>Dianas con fármacos aprobados</h3><p class="ayuda">Solo se cuentan los fármacos aprobados que actúan sobre la proteína según DGIdb (inhibidor, agonista, anticuerpo…). Las asociaciones sin mecanismo se ven en la tabla.</p>`;
   html += propias.length
     ? `<p class="ayuda">De tu lista: ${propias.map(u => `<b>${esc(nodos.nombre[u])}</b> (${aprobadosDe(u).length})`).join(", ")}.</p>`
     : `<p class="ayuda">Ninguna de tus proteínas tiene fármacos aprobados conocidos en DGIdb.</p>`;
@@ -1253,7 +1259,7 @@ function mostrarDianas() {
   if (resumen && !resumen.dataset.dianas) {
     resumen.dataset.dianas = "1";
     const extra = document.createElement("div");
-    extra.textContent = `Fármacos aprobados: ${propias.length} de tus proteínas y ${cercanas.size} vecinas directas son dianas conocidas.`;
+    extra.textContent = `Fármacos aprobados: ${propias.length} de tus proteínas y ${cercanas.size} vecinas directas son dianas de algún fármaco aprobado.`;
     resumen.after(extra);
     extra.className = "ayuda";
   }
