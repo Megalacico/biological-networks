@@ -3,89 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Red de Proteínas Humanas</title>
+<title>Conexiones entre proteínas</title>
+<meta name="description" content="Pega una lista de genes o proteínas humanas y descubre cómo se conectan, con qué evidencia, qué vías comparten y qué fármacos actúan cerca.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div>
-    <h1>Red de interacción de proteínas humanas</h1>
-    <p class="sub" id="sub">Cargando…</p>
-  </div>
-  <div class="cabecera-der">
-    <label class="selector">Red<select id="red"></select></label>
-    <div id="estado" class="estado">Cargando…</div>
-  </div>
-</header>
-
-<nav id="tabs">
-  <button data-tab="ruta" class="activa">Ruta más confiable</button>
-  <button data-tab="modulos">Módulos (UFDS)</button>
-  <button data-tab="arbol">Árbol de máxima confianza</button>
-  <button data-tab="centralidad">Centralidad</button>
-  <button data-tab="puentes">Proteínas puente</button>
-</nav>
-
-<main>
-  <aside>
-    <section data-panel="ruta" class="panel activa">
-      <label>Proteína origen<input id="origen" list="lista" value="TP53" autocomplete="off"></label>
-      <label>Proteína destino<input id="destino" list="lista" value="INS" autocomplete="off"></label>
-      <datalist id="lista"></datalist>
-      <fieldset>
-        <legend>Algoritmo</legend>
-        <label class="radio"><input type="radio" name="algo" value="ucs" checked> Costo uniforme (UCS)</label>
-        <label class="radio"><input type="radio" name="algo" value="astar"> A*</label>
-        <label class="radio"><input type="radio" name="algo" value="bfs"> BFS (menos pasos)</label>
-      </fieldset>
-      <button id="btnRuta" class="primario" disabled>Buscar ruta</button>
-      <p class="ayuda">También puedes hacer clic en el grafo: el primer clic elige el origen y el segundo el destino.</p>
-      <div id="resRuta" class="resultado"></div>
-    </section>
-
-    <section data-panel="modulos" class="panel">
-      <label>Umbral de puntaje: <b id="valUmbral">900</b>
-        <input id="umbral" type="range" min="150" max="990" step="10" value="900"></label>
-      <button id="btnModulos" class="primario" disabled>Calcular módulos</button>
-      <p class="ayuda">Une con UFDS las proteínas cuya interacción tiene puntaje ≥ umbral. Se colorean los 8 módulos más grandes.</p>
-      <div id="resModulos" class="resultado"></div>
-    </section>
-
-    <section data-panel="arbol" class="panel">
-      <button id="btnArbol" class="primario" disabled>Calcular árbol (Kruskal)</button>
-      <p class="ayuda">Kruskal ordena las interacciones de mayor a menor puntaje y usa UFDS para no formar ciclos. En rojo, las aristas del árbol que unen <span class="nombre-grupos">temas</span> distintos.</p>
-      <div id="resArbol" class="resultado"></div>
-    </section>
-
-    <section data-panel="centralidad" class="panel">
-      <fieldset>
-        <legend>Medida</legend>
-        <label class="radio"><input type="radio" name="medida" value="pagerank" checked> PageRank (ponderado por puntaje)</label>
-        <label class="radio"><input type="radio" name="medida" value="betweenness"> Betweenness (aprox., 128 fuentes)</label>
-        <label class="radio"><input type="radio" name="medida" value="grado"> Grado</label>
-      </fieldset>
-      <button id="btnCentralidad" class="primario" disabled>Calcular</button>
-      <p class="ayuda">Se resaltan las 25 proteínas más centrales. La betweenness mide cuántos caminos mínimos pasan por cada proteína; con 128 fuentes al azar es una estimación y tarda unos segundos en la red completa.</p>
-      <div id="resCentralidad" class="resultado"></div>
-    </section>
-
-    <section data-panel="puentes" class="panel">
-      <p class="ayuda">Proteínas con más interacciones hacia otros <span class="nombre-grupos">temas</span>.</p>
-      <div id="resPuentes" class="resultado"></div>
-    </section>
-  </aside>
-
-  <div class="lienzo">
-    <canvas id="grafo"></canvas>
-    <div id="tooltip" class="tooltip"></div>
-    <div class="leyenda" id="leyenda"></div>
-    <div class="zoom">
-      <button id="zoomMas" title="Acercar">+</button>
-      <button id="zoomMenos" title="Alejar">−</button>
-      <button id="zoomReset" title="Restablecer">⟲</button>
+<header class="barra">
+  <div class="marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8" cy="9" r="4"/><circle cx="24" cy="8" r="3.2"/><circle cx="17" cy="23" r="4.6"/><path d="M8 9 L24 8 M8 9 L17 23 M24 8 L17 23"/></svg>
+    <div>
+      <h1>Conexiones entre proteínas</h1>
+      <p id="sub">Cómo se conectan tus proteínas, con qué evidencia y qué significa</p>
     </div>
   </div>
+  <div id="estado" class="estado">Cargando la red…</div>
+</header>
+
+<main class="app">
+  <aside class="lateral">
+    <section class="paso">
+      <h2><span class="num">1</span> Tus proteínas</h2>
+      <p class="ayuda">Pega símbolos de genes, nombres antiguos o IDs de UniProt, Ensembl o Entrez, separados por comas, espacios o líneas.</p>
+      <textarea id="entrada" rows="7" spellcheck="false" placeholder="BRCA1, BRCA2, PALB2, RAD51, ATM…"></textarea>
+      <div class="ejemplos">
+        <span>Ejemplos:</span>
+        <button data-ejemplo="adn">Reparación del ADN</button>
+        <button data-ejemplo="insulina">Señalización de insulina</button>
+        <button data-ejemplo="inflamacion">Inflamación</button>
+        <button data-ejemplo="parkinson">Parkinson</button>
+      </div>
+      <div id="reconocidas" class="reconocidas"></div>
+    </section>
+
+    <section class="paso">
+      <h2><span class="num">2</span> Qué interacciones aceptar</h2>
+      <fieldset id="evidencias">
+        <legend>Tipo de evidencia <span class="ayuda">(basta con una)</span></legend>
+        <label class="ev"><input type="checkbox" value="1" checked><i class="linea fisica"></i><span><b>Física comprobada</b><small>Experimentos de unión: BioGRID, BioPlex, HIPPIE, STRING experimental</small></span></label>
+        <label class="ev"><input type="checkbox" value="2" checked><i class="linea base"></i><span><b>Base de datos curada</b><small>Vías y complejos conocidos: OmniPath, Reactome y KEGG vía STRING</small></span></label>
+        <label class="ev"><input type="checkbox" value="4"><i class="linea texto"></i><span><b>Textmining</b><small>Aparecen juntas en artículos; útil para explorar, menos fiable</small></span></label>
+        <label class="ev"><input type="checkbox" value="8"><i class="linea prediccion"></i><span><b>Predicción</b><small>Coexpresión, vecindad génica y fusiones</small></span></label>
+      </fieldset>
+      <p id="sinEvidencia" class="aviso" hidden>Esta red solo tiene el puntaje combinado de STRING, sin el tipo de evidencia.</p>
+      <label class="control">Confianza mínima <b id="valConfianza">alta (700)</b>
+        <input id="confianza" type="range" min="400" max="990" step="10" value="700"></label>
+      <label class="control">Proteínas sugeridas <b id="valSugeridas">10</b>
+        <input id="sugeridas" type="range" min="0" max="30" step="1" value="10"></label>
+      <label class="check"><input id="conectoras" type="checkbox" checked> Añadir proteínas que unen grupos separados</label>
+      <details class="avanzado">
+        <summary>Opciones avanzadas</summary>
+        <label class="control">Red de referencia<select id="red"></select></label>
+        <label class="check"><input id="enrAmpliada" type="checkbox"> Incluir las proteínas añadidas en el análisis de vías</label>
+      </details>
+    </section>
+
+    <button id="analizar" class="primario" disabled>Analizar</button>
+  </aside>
+
+  <section class="resultados">
+    <div id="inicio" class="inicio">
+      <h2>¿Qué tienen en común tus proteínas?</h2>
+      <p>Pega una lista de genes, por ejemplo los alterados en tu experimento, y verás:</p>
+      <ol>
+        <li><b>Cómo se conectan</b>: las interacciones entre ellas y las proteínas que las unen.</li>
+        <li><b>Con qué evidencia</b>: si la unión se midió en el laboratorio, viene de una base curada o solo de artículos.</li>
+        <li><b>Qué significa</b>: las vías y funciones que comparten, qué proteínas son clave y qué fármacos aprobados actúan sobre ellas o sus vecinas.</li>
+      </ol>
+      <p class="ayuda">Todo el cálculo de la red corre en tu navegador. Para las vías se consulta g:Profiler y para los fármacos DGIdb; solo se envía la lista de genes.</p>
+    </div>
+
+    <div id="panelResultados" hidden>
+      <div id="resumen" class="resumen"></div>
+      <nav class="pestanas" role="tablist">
+        <button data-tab="red" class="activa">Red</button>
+        <button data-tab="interacciones">Interacciones <span id="nInter"></span></button>
+        <button data-tab="vias">Vías y funciones <span id="nVias"></span></button>
+        <button data-tab="proteinas">Proteínas y dianas</button>
+      </nav>
+
+      <div data-panel="red" class="panel activa">
+        <div class="herramientas">
+          <label>Colorear por <select id="colorPor">
+            <option value="rol">Origen (tuyas, conectoras, sugeridas)</option>
+            <option value="farmacos">Fármacos aprobados</option>
+            <option value="via">Vía seleccionada</option>
+          </select></label>
+          <span id="viaActiva" class="via-activa"></span>
+          <span class="espacio"></span>
+          <button id="reorganizar" class="sec">Reorganizar</button>
+          <button id="descargarSvg" class="sec">SVG</button>
+          <button id="descargarPng" class="sec">PNG</button>
+        </div>
+        <div class="lienzo-red">
+          <svg id="figura" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="ficha" class="ficha" hidden></div>
+        </div>
+      </div>
+
+      <div data-panel="interacciones" class="panel">
+        <div class="herramientas">
+          <p class="ayuda">Cada interacción con su evidencia. Haz clic en una fila para verla en la red.</p>
+          <span class="espacio"></span>
+          <button id="csvInter" class="sec">Descargar CSV</button>
+        </div>
+        <div id="tablaInter" class="tabla"></div>
+      </div>
+
+      <div data-panel="vias" class="panel">
+        <div class="herramientas">
+          <div id="filtroFuentes" class="chips"></div>
+          <span class="espacio"></span>
+          <button id="csvVias" class="sec">Descargar CSV</button>
+        </div>
+        <div id="tablaVias" class="tabla"></div>
+      </div>
+
+      <div data-panel="proteinas" class="panel">
+        <div class="herramientas">
+          <p class="ayuda">Qué papel tiene cada proteína en tu red y qué fármacos actúan sobre ella (DGIdb).</p>
+          <span class="espacio"></span>
+          <button id="csvProt" class="sec">Descargar CSV</button>
+        </div>
+        <div id="dianas" class="dianas"></div>
+        <div id="tablaProt" class="tabla"></div>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="pie">
+  Datos: STRING v12.5, BioGRID, HIPPIE, BioPlex, OmniPath y HGNC · Vías: g:Profiler · Fármacos: DGIdb.
+  Las interacciones y los fármacos son hipótesis de partida: revisa la fuente antes de diseñar un experimento.
+</footer>
 
 <script type="module" src="app.js"></script>
 </body>

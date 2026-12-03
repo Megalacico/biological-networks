@@ -1,8 +1,10 @@
 {
   "name": "biological-networks",
   "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./Código fuente/web"
+    "directory": "./Código fuente/web",
+    "binding": "ASSETS"
   },
   "previews": {}
 }
