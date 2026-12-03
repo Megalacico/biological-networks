@@ -10,15 +10,19 @@
 <header>
   <div>
     <h1>Red de interacción de proteínas humanas</h1>
-    <p class="sub">STRING v12.5 · 1500 proteínas · 31 031 interacciones</p>
+    <p class="sub" id="sub">Cargando…</p>
   </div>
-  <div id="estado" class="estado">Cargando Python…</div>
+  <div class="cabecera-der">
+    <label class="selector">Red<select id="red"></select></label>
+    <div id="estado" class="estado">Cargando…</div>
+  </div>
 </header>
 
 <nav id="tabs">
   <button data-tab="ruta" class="activa">Ruta más confiable</button>
   <button data-tab="modulos">Módulos (UFDS)</button>
   <button data-tab="arbol">Árbol de máxima confianza</button>
+  <button data-tab="centralidad">Centralidad</button>
   <button data-tab="puentes">Proteínas puente</button>
 </nav>
 
@@ -41,7 +45,7 @@
 
     <section data-panel="modulos" class="panel">
       <label>Umbral de puntaje: <b id="valUmbral">900</b>
-        <input id="umbral" type="range" min="700" max="990" step="10" value="900"></label>
+        <input id="umbral" type="range" min="150" max="990" step="10" value="900"></label>
       <button id="btnModulos" class="primario" disabled>Calcular módulos</button>
       <p class="ayuda">Une con UFDS las proteínas cuya interacción tiene puntaje ≥ umbral. Se colorean los 8 módulos más grandes.</p>
       <div id="resModulos" class="resultado"></div>
@@ -49,12 +53,24 @@
 
     <section data-panel="arbol" class="panel">
       <button id="btnArbol" class="primario" disabled>Calcular árbol (Kruskal)</button>
-      <p class="ayuda">Kruskal ordena las interacciones de mayor a menor puntaje y usa UFDS para no formar ciclos. En rojo, las aristas del árbol que unen temas distintos.</p>
+      <p class="ayuda">Kruskal ordena las interacciones de mayor a menor puntaje y usa UFDS para no formar ciclos. En rojo, las aristas del árbol que unen <span class="nombre-grupos">temas</span> distintos.</p>
       <div id="resArbol" class="resultado"></div>
     </section>
 
+    <section data-panel="centralidad" class="panel">
+      <fieldset>
+        <legend>Medida</legend>
+        <label class="radio"><input type="radio" name="medida" value="pagerank" checked> PageRank (ponderado por puntaje)</label>
+        <label class="radio"><input type="radio" name="medida" value="betweenness"> Betweenness (aprox., 128 fuentes)</label>
+        <label class="radio"><input type="radio" name="medida" value="grado"> Grado</label>
+      </fieldset>
+      <button id="btnCentralidad" class="primario" disabled>Calcular</button>
+      <p class="ayuda">Se resaltan las 25 proteínas más centrales. La betweenness mide cuántos caminos mínimos pasan por cada proteína; con 128 fuentes al azar es una estimación y tarda unos segundos en la red completa.</p>
+      <div id="resCentralidad" class="resultado"></div>
+    </section>
+
     <section data-panel="puentes" class="panel">
-      <p class="ayuda">Proteínas con más interacciones hacia otros temas.</p>
+      <p class="ayuda">Proteínas con más interacciones hacia otros <span class="nombre-grupos">temas</span>.</p>
       <div id="resPuentes" class="resultado"></div>
     </section>
   </aside>
@@ -71,7 +87,6 @@
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

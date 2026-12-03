@@ -1,0 +1,13 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "redes-nucleo"
+version = "0.1.0"
+description = "Núcleo de grafos en Rust para biological-networks"
+requires-python = ">=3.10"
+
+[tool.maturin]
+features = ["python"]
+module-name = "redes_nucleo"

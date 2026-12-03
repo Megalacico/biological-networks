@@ -9,3 +9,7 @@ informe/salida/
 
 # Datos descargados y generados por el pipeline (se regeneran con: python -m pipeline todo)
 datos/
+
+# Núcleo en Rust
+nucleo/target/
+.pytest_cache/

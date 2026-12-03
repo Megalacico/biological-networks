@@ -7,7 +7,8 @@ El repo tiene dos partes:
 | Carpeta | Qué es |
 |---|---|
 | `pipeline/` | Pipeline reproducible que descarga el **proteoma humano completo** desde STRING y otras bases de interacciones, unifica los IDs y construye la red filtrada por umbral y tipo de evidencia. |
-| `Código fuente/`, `Dataset/`, `informe/` | Trabajo TB2 original: red de 1 500 proteínas, algoritmos propios (BFS, UCS, A\*, UFDS, Kruskal) y la interfaz web. |
+| `nucleo/` | **Núcleo de grafos en Rust** (PyO3): BFS, UCS/Dijkstra, A\*, UFDS, Kruskal, módulos, betweenness, PageRank y Louvain. `redes.py` lo usa solo si está instalado. Ver [nucleo/README.md](nucleo/README.md). |
+| `Código fuente/`, `Dataset/`, `informe/` | Trabajo TB2 original: red de 1 500 proteínas, algoritmos propios (BFS, UCS, A\*, UFDS, Kruskal) y la interfaz web. La web muestra la red del TB2 y el proteoma completo, y corre los algoritmos con el núcleo en WebAssembly (`python "Código fuente/preparar_web.py"` la regenera). |
 
 ## Instalación
 
@@ -18,6 +19,14 @@ python -m venv .venv
 source .venv/bin/activate        # en Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+Para la red completa conviene instalar también el núcleo en Rust (necesita [Rust](https://rustup.rs)):
+
+```bash
+pip install ./nucleo
+```
+
+En la red completa (19 026 proteínas, 595 375 aristas) Rust es entre 25 y 1 000 veces más rápido que la versión en Python y da los mismos resultados; ver [nucleo/RESULTADOS.md](nucleo/RESULTADOS.md).
 
 ## Uso rápido
 

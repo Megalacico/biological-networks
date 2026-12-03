@@ -1,0 +1,29 @@
+[package]
+name = "redes-nucleo"
+version = "0.1.0"
+edition = "2021"
+description = "Núcleo de grafos en Rust para biological-networks (BFS, Dijkstra, A*, UFDS, Kruskal, centralidades y Louvain)"
+license = "MIT"
+publish = false
+
+[lib]
+name = "redes_nucleo"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["paralelo"]
+# Betweenness y PageRank en paralelo con rayon (no se usa en WebAssembly).
+paralelo = ["dep:rayon"]
+# Bindings de Python. maturin la enciende desde pyproject.toml.
+python = ["dep:pyo3", "paralelo"]
+# Bindings para el navegador (WebAssembly). Se compila con --no-default-features --features wasm.
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"], optional = true }
+rayon = { version = "1.12", optional = true }
+wasm-bindgen = { version = "=0.2.130", optional = true }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
